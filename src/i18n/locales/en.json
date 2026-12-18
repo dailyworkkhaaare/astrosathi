@@ -1550,6 +1550,17 @@
       "profileIncomplete": "Please complete your birth profile first.",
       "tryAgainLater": "Please try again in a moment.",
       "completeBirthProfile": "Complete birth profile"
+    },
+    "pending": {
+      "title": "Your reading is on its way",
+      "body": "Each morning we read today's sky against your chart. This one is still being written.",
+      "errorBody": "Check your connection and try again.",
+      "retry": "Try again",
+      "ask": "Ask instead",
+      "meanwhile": "Meanwhile",
+      "panchangLink": "Today's Panchang",
+      "horoscopeLink": "Today's horoscope",
+      "chartLink": "Your chart"
     }
   },
   "terms": {

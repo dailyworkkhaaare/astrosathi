@@ -140,7 +140,7 @@ function TodayPage() {
           aria-label={t("today.refresh")}
           aria-busy={refreshing}
           title={t("today.refresh")}
-          className="tap-press -mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-70"
+          className="tap-press -mr-2 grid pointer-coarse:hidden h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-70"
         >
           <RefreshCw size={17} aria-hidden="true" className={refreshing ? "animate-spin" : ""} />
         </button>

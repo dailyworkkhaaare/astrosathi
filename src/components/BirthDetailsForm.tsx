@@ -46,7 +46,7 @@ export function BirthDetailsForm({
   /** "other" words the form for someone else's chart (People), not the user's own. */
   subject?: "self" | "other";
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const timeUnknownLabel = t(subject === "other" ? "birth.timeUnknownOther" : "birth.timeUnknown");
   const [placeResults, setPlaceResults] = useState<PlaceHit[]>([]);
   const [placeOpen, setPlaceOpen] = useState(false);
@@ -316,7 +316,9 @@ export function BirthDetailsForm({
                 aria-live="polite"
               >
                 <MapPin size={14} className="shrink-0 text-accent" aria-hidden="true" />
-                {t("birth.timezoneResolved", { timezone: value.placeCoords.timezone })}
+                {t("birth.timezoneResolved", {
+                  timezone: friendlyTimeZone(value.placeCoords.timezone, i18n.language),
+                })}
               </p>
             ) : null}
           </Field>
@@ -391,7 +393,7 @@ function GroupedBirthFields({
   genderOptions: { value: Gender; label: string }[];
   place: PlaceSearch;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const genderLabelId = useId();
   const showIdentity = section === "all" || section === "identity";
   const showBirth = section === "all" || section === "birth";
@@ -432,39 +434,38 @@ function GroupedBirthFields({
             <div
               role="radiogroup"
               aria-labelledby={genderLabelId}
-              className="grid grid-cols-2 rounded-[0.625rem] bg-foreground/[0.07] p-0.5"
+              className="list-hairline overflow-hidden rounded-[0.875rem] bg-card shadow-[var(--as-elevation-1)]"
             >
-              {genderOptions.map((opt) => {
+              {[
+                ...genderOptions,
+                {
+                  value: null as Gender | null,
+                  label: t("birth.genderPreferNotToSay", "Prefer not to say"),
+                },
+              ].map((opt) => {
                 const selected = value.gender === opt.value;
                 return (
                   <button
-                    key={opt.value}
+                    key={opt.value ?? "none"}
                     type="button"
                     role="radio"
                     aria-checked={selected}
                     onClick={() => onChange({ gender: opt.value })}
-                    className={`min-h-11 rounded-[0.5rem] px-4 text-[0.9375rem] font-semibold transition-[background-color,color,box-shadow] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                      selected
-                        ? "bg-surface-raised text-foreground shadow-[var(--as-elevation-1)]"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
+                    className="tap-press flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left text-[1.0625rem] text-foreground transition-colors hover:bg-foreground/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   >
                     {opt.label}
+                    {selected ? (
+                      <Check
+                        size={20}
+                        strokeWidth={2.5}
+                        aria-hidden="true"
+                        className="shrink-0 text-accent"
+                      />
+                    ) : null}
                   </button>
                 );
               })}
             </div>
-            <button
-              type="button"
-              onClick={() => onChange({ gender: null })}
-              aria-pressed={value.gender === null}
-              className={`tap-press mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-4 text-[0.875rem] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                value.gender === null ? "font-semibold text-accent" : "text-muted-foreground"
-              }`}
-            >
-              {value.gender === null ? <Check size={14} aria-hidden="true" /> : null}
-              {t("birth.genderPreferNotToSay", "Prefer not to say")}
-            </button>
             <GroupErrors messages={[errors.gender]} />
           </div>
         </>
@@ -593,7 +594,9 @@ function GroupedBirthFields({
                 aria-live="polite"
               >
                 <MapPin size={13} className="shrink-0 text-accent" aria-hidden="true" />
-                {t("birth.timezoneResolved", { timezone: value.placeCoords.timezone })}
+                {t("birth.timezoneResolved", {
+                  timezone: friendlyTimeZone(value.placeCoords.timezone, i18n.language),
+                })}
               </p>
             ) : errors.place ? null : (
               <p className="px-4 pt-2 text-xs leading-relaxed text-muted-foreground">
@@ -643,4 +646,21 @@ function GroupErrors({ messages }: { messages: (string | undefined)[] }) {
       ))}
     </div>
   );
+}
+
+/** "India Standard Time · GMT+5:30" instead of a raw zone id like Asia/Kolkata. */
+function friendlyTimeZone(zone: string, language: string): string {
+  try {
+    const locale = language === "en" ? "en-IN" : language;
+    const part = (style: "long" | "shortOffset") =>
+      new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: style })
+        .formatToParts(new Date())
+        .find((p) => p.type === "timeZoneName")?.value;
+    const name = part("long");
+    const offset = part("shortOffset");
+    if (!name) return zone;
+    return offset && offset !== name ? `${name} · ${offset}` : name;
+  } catch {
+    return zone;
+  }
 }

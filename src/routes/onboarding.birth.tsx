@@ -229,8 +229,7 @@ function BirthPage() {
     <main className={MAIN_CLASS}>
       <OnboardingShell
         step={identity ? 4 : 5}
-        eyebrow={identity ? t("birth.stageIdentity") : t("birth.stageBirth")}
-        title={t("birth.title")}
+        title={identity ? t("birth.stageIdentity") : t("birth.title")}
         // From identity, back leaves the page (consent, or Settings when editing).
         onBack={
           identity

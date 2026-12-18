@@ -85,7 +85,8 @@
     "heroBody": "Questions feel more personal when you can ask them in your own words. AstroSaathi is designed for English, हिन्दी, and मराठी from the very first hello.",
     "welcomePanel": "AstroSaathi multilingual welcome",
     "stepLabel": "Step 1 of 3",
-    "persistenceNote": "You can change this anytime in Settings."
+    "persistenceNote": "You can change this anytime in Settings.",
+    "continueIn": "Continue in English"
   },
   "auth": {
     "title": "Sign in",
@@ -157,7 +158,10 @@
       "doneTitle": "Your password is updated",
       "done": "Everything is ready. Taking you back to your chart…"
     },
-    "privacyNote": "Your details stay private, used only to cast your chart."
+    "privacyNote": "Your details stay private, used only to cast your chart.",
+    "legalAgree": "By continuing, you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
+    "haveAccount": "Already have an account?",
+    "continueWithEmail": "Continue with email"
   },
   "consent": {
     "eyebrow": "Your choices, clearly explained",
@@ -181,7 +185,7 @@
     "privacyLink": "Read full Privacy Policy",
     "optionalTitle": "Personalization (optional)",
     "memoryLabel": "Let AstroSaathi remember our past conversations to personalize guidance.",
-    "memoryHelp": "You can turn this off any time in Settings. Off by default.",
+    "memoryHelp": "You can turn this off any time in Settings.",
     "memoryOn": "Personalization on",
     "memoryOff": "Off by default",
     "disclosureTitle": "A gentle note",

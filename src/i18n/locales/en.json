@@ -781,7 +781,13 @@
       "w4": "Compatibility with a Leo partner"
     },
     "close": "Close",
-    "done": "Done"
+    "done": "Done",
+    "emptyNamaste": "Namaste, {{name}}",
+    "suggestionSource": {
+      "sky": "From today's sky",
+      "timing": "From your current period",
+      "start": "A good place to start"
+    }
   },
   "feedback": {
     "actions": "Response actions",

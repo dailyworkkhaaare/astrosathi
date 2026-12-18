@@ -403,6 +403,11 @@
         "subtitle": "Answers grounded in your Kundli.",
         "sample": "Why do I feel stuck in my career this year?",
         "placeholder": "Type your question"
+      },
+      "meanings": {
+        "ascendant": "How you meet the world",
+        "moon": "Your mind and feelings",
+        "sun": "Your core self"
       }
     },
     "varga": {
@@ -445,7 +450,7 @@
     "chartSelection": {
       "eyebrow": "Kundli explorer",
       "title": "Select a house",
-      "hint": "Choose a house in the chart or from the accessible list to review its exact chart facts.",
+      "hint": "Tap a house in the chart to see what sits there.",
       "selected": "Selected house",
       "clear": "Clear selection",
       "accessibleList": "House list"
@@ -550,7 +555,16 @@
       }
     },
     "askAnything": "Ask your chart anything",
-    "chatExample": "Why do I feel stuck in my career this year?"
+    "chatExample": "Why do I feel stuck in my career this year?",
+    "birthLine": {
+      "label": "Born",
+      "edit": "Edit birth details",
+      "timeUnknown": "time unknown"
+    },
+    "askHouses": {
+      "label": "What does each house mean?",
+      "seed": "What does each of the 12 houses in my chart cover, and which ones stand out for me?"
+    }
   },
   "signs": {
     "aries": "Aries",

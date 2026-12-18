@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   MessageCircle,
   Orbit,
+  Pencil,
   Sparkles,
 } from "lucide-react";
 import { useRequireOnboarding } from "@/lib/require-auth";
@@ -184,7 +185,7 @@ function HomePage() {
         {tab === "overview" && (
           <CosmosOverview onSelectTab={setTab as (tab: CosmosOverviewTab) => void} />
         )}
-        {tab === "charts" && <ChartsTab />}
+        {tab === "charts" && <ChartsTab profile={profile} />}
         {tab === "details" && <DashaSection />}
         {tab === "doshas" && <DoshasSection />}
         {tab === "remedies" && <RemediesSection />}
@@ -280,7 +281,7 @@ function Tabs({ current, onChange }: { current: TabKey; onChange: (k: TabKey) =>
   );
 }
 
-function ChartsTab() {
+function ChartsTab({ profile }: { profile: BirthProfile | null }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [varga, setVarga] = useState<VargaKey>("D1");
@@ -426,6 +427,7 @@ function ChartsTab() {
 
   return (
     <div className="space-y-6">
+      {profile?.dob ? <BirthLine profile={profile} /> : null}
       <section
         aria-labelledby="kundli-chart-heading"
         className="rounded-[1.25rem] bg-card p-4 shadow-[var(--as-elevation-1)] sm:p-5"
@@ -511,6 +513,19 @@ function ChartsTab() {
             chart: t(`home.varga.${varga.toLowerCase()}`),
           })}
         </p>
+        <Link
+          to="/chat"
+          search={{ seed: t("home.askHouses.seed") }}
+          className="tap-press mt-3 flex min-h-11 items-center gap-2.5 rounded-full bg-foreground/[0.07] px-4 text-[0.9375rem] font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <MessageCircle
+            size={17}
+            aria-hidden="true"
+            className="shrink-0 text-[var(--as-color-action-ask)]"
+          />
+          <span className="min-w-0 flex-1">{t("home.askHouses.label")}</span>
+          <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+        </Link>
       </section>
 
       <ChartSelectionLayer
@@ -1303,6 +1318,54 @@ function NakshatraSkeleton() {
       <div className="h-3 w-28 rounded bg-primary/10" />
       <div className="h-7 w-40 rounded-lg bg-primary/10" />
       <div className="h-4 w-48 rounded bg-primary/10" />
+    </div>
+  );
+}
+
+// The birth details this chart is cast from, with a quiet way to edit them.
+function BirthLine({ profile }: { profile: BirthProfile }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === "en" ? "en-IN" : i18n.language;
+  const parts: string[] = [];
+  const [y, m, d] = profile.dob.split("-").map(Number);
+  if (y && m && d) {
+    parts.push(
+      new Intl.DateTimeFormat(locale, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(Date.UTC(y, m - 1, d))),
+    );
+  }
+  if (profile.time_unknown || !profile.birth_time) {
+    parts.push(t("home.birthLine.timeUnknown"));
+  } else {
+    const [hh, mm] = profile.birth_time.split(":").map(Number);
+    parts.push(
+      new Intl.DateTimeFormat(locale, {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "UTC",
+      }).format(new Date(Date.UTC(2000, 0, 1, hh || 0, mm || 0))),
+    );
+  }
+  const place = profile.place_label?.split(",")[0]?.trim();
+  if (place) parts.push(place);
+
+  return (
+    <div className="flex min-h-11 items-center gap-3 rounded-[0.875rem] bg-card py-1 pl-4 pr-1 shadow-[var(--as-elevation-1)]">
+      <p className="min-w-0 flex-1 text-[0.9375rem] text-foreground">
+        <span className="text-muted-foreground">{t("home.birthLine.label")} </span>
+        {parts.join(" · ")}
+      </p>
+      <Link
+        to="/onboarding/birth"
+        aria-label={t("home.birthLine.edit")}
+        className="tap-press grid h-11 w-11 shrink-0 place-items-center rounded-full text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Pencil size={17} aria-hidden="true" />
+      </Link>
     </div>
   );
 }

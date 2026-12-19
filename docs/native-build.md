@@ -1,0 +1,50 @@
+# Building the iOS and Android apps
+
+AstroSaathi ships to the App Store and Play Store as a Capacitor shell around
+the same React app that runs on the web. The web build on Vercel is not
+affected by anything here.
+
+## What you need
+
+| For     | Needs                                                                                                                |
+| ------- | -------------------------------------------------------------------------------------------------------------------- |
+| Both    | Node 22 or newer, and the same `.env` you use for the web app (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) |
+| Android | Android Studio with the Android SDK and JDK 21                                                                       |
+| iOS     | A Mac with Xcode 16 or newer                                                                                         |
+
+Minimum versions: Android 7.0 (SDK 24) and iOS 15.
+
+## Every time the app code changes
+
+```sh
+npm run native:sync
+```
+
+This builds the static app into `dist/client` (`npm run build:native`) and
+copies it into both native projects (`cap sync`). The copied files are
+git-ignored; only the native project sources are committed.
+
+## Run on a phone or simulator
+
+```sh
+npx cap open android   # opens Android Studio; press Run
+npx cap open ios       # opens Xcode; pick a device and press Run
+```
+
+For a real iPhone, choose your Apple developer team once in Xcode under
+**App → Signing & Capabilities**.
+
+## Good to know
+
+- **App ID** `com.astrosaathi.app` lives in `capacitor.config.ts`. It can be
+  renamed until the first store upload; after that it is permanent.
+- **Folders:** `android/` and `ios/` are committed. Change native settings
+  (permissions, icons, splash) there, then run `npm run native:sync`.
+- **Single-page build:** the native app has no server. Every screen renders
+  on the phone and talks to Supabase directly, the same as in the browser.
+
+## Not set up yet
+
+Native plugins (status bar, haptics, back button, keyboard, push), sign-in
+redirects back into the app, the app icon and splash screen, and the device
+checklist are the next Phase 5 steps.

@@ -12,6 +12,7 @@
     "postbuild": "cp dist/sw.js dist/workbox-*.js .output/public/ 2>/dev/null || true",
     "build:dev": "vite build --mode development",
     "build:native": "BUILD_TARGET=native vite build",
+    "native:sync": "npm run build:native && cap sync",
     "test:contracts": "node --experimental-strip-types --test tests/contracts/*.test.mjs",
     "test:e2e": "playwright test",
     "test:e2e:smoke": "playwright test tests/e2e/critical-journeys.spec.ts",

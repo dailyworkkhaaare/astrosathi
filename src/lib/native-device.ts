@@ -41,6 +41,37 @@ function plugins(): CapacitorPlugins {
   return root.Capacitor?.Plugins ?? {};
 }
 
+let nativeRegistration: Promise<void> | null = null;
+
+/**
+ * Inside the iOS or Android app, loads the Capacitor plugins once so they
+ * appear on `Capacitor.Plugins`. In a browser it resolves at once and loads
+ * nothing, so the web keeps its own fallbacks (vibrate, theme-color, etc.).
+ */
+export function nativeReady(): Promise<void> {
+  if (nativeRegistration) return nativeRegistration;
+  const root = globalThis as typeof globalThis & {
+    Capacitor?: { isNativePlatform?: () => boolean; getPlatform?: () => string };
+  };
+  if (root.Capacitor?.isNativePlatform?.() !== true) {
+    nativeRegistration = Promise.resolve();
+    return nativeRegistration;
+  }
+  const android = root.Capacitor.getPlatform?.() === "android";
+  nativeRegistration = Promise.all([
+    import("@capacitor/app").then((m) => m.App),
+    import("@capacitor/haptics").then((m) => m.Haptics),
+    import("@capacitor/status-bar").then((m) => m.StatusBar),
+    import("@capacitor/keyboard").then((m) => m.Keyboard),
+    import("@capacitor/splash-screen").then((m) => m.SplashScreen),
+    import("@capacitor/push-notifications").then((m) => m.PushNotifications),
+    android ? import("@capgo/capacitor-navigation-bar").then((m) => m.NavigationBar) : null,
+  ])
+    .then(() => undefined)
+    .catch(() => undefined);
+  return nativeRegistration;
+}
+
 export type AppPlatform = "ios" | "android" | "web";
 
 /**
@@ -84,6 +115,7 @@ function notificationPermission(value: unknown): DeviceNotificationPermission {
 
 export async function getDeviceNotificationPermission(): Promise<DeviceNotificationPermission> {
   try {
+    await nativeReady();
     const nativeNotifications = plugins().PushNotifications;
     if (nativeNotifications?.checkPermissions) {
       const result = await nativeNotifications.checkPermissions();
@@ -98,6 +130,7 @@ export async function getDeviceNotificationPermission(): Promise<DeviceNotificat
 
 export async function requestDeviceNotificationPermission(): Promise<DeviceNotificationPermission> {
   try {
+    await nativeReady();
     const nativeNotifications = plugins().PushNotifications;
     if (nativeNotifications?.requestPermissions) {
       const result = await nativeNotifications.requestPermissions();
@@ -114,23 +147,26 @@ export async function requestDeviceNotificationPermission(): Promise<DeviceNotif
 
 export function syncNativeSystemBars(isDark: boolean) {
   const color = isDark ? "#201B2B" : "#FBF8F0";
-  const statusBar = plugins().StatusBar;
-  const navigationBar = plugins().NavigationBar;
+  void nativeReady().then(() => {
+    const statusBar = plugins().StatusBar;
+    const navigationBar = plugins().NavigationBar;
 
-  // These plugins only exist after the Capacitor wrapper installs them. The
-  // web app keeps its normal browser theme-color behaviour when they are absent.
-  ignoreNativeError(statusBar?.setStyle?.({ style: isDark ? "LIGHT" : "DARK" }));
-  ignoreNativeError(statusBar?.setBackgroundColor?.({ color }));
-  if (navigationBar?.setColor) {
-    ignoreNativeError(navigationBar.setColor({ color, darkButtons: !isDark }));
-  } else {
-    ignoreNativeError(navigationBar?.setNavigationBarColor?.({ color, darkButtons: !isDark }));
-  }
+    // These plugins only exist inside the native app. The web app keeps its
+    // normal browser theme-color behaviour when they are absent.
+    ignoreNativeError(statusBar?.setStyle?.({ style: isDark ? "LIGHT" : "DARK" }));
+    ignoreNativeError(statusBar?.setBackgroundColor?.({ color }));
+    if (navigationBar?.setColor) {
+      ignoreNativeError(navigationBar.setColor({ color, darkButtons: !isDark }));
+    } else {
+      ignoreNativeError(navigationBar?.setNavigationBarColor?.({ color, darkButtons: !isDark }));
+    }
+  });
 }
 
 export async function triggerHaptic(kind: HapticKind = "light") {
   if (!hapticsEnabled()) return;
   try {
+    await nativeReady();
     const haptics = plugins().Haptics;
     if (haptics) {
       if (kind === "selection" && haptics.selectionChanged) {
@@ -205,9 +241,11 @@ export function onAppResume(callback: () => void) {
   window.addEventListener("focus", run);
   document.addEventListener("visibilitychange", onVisibility);
 
-  const listener = plugins().App?.addListener?.("appStateChange", (event) => {
-    if (event.isActive) run();
-  });
+  const listener = nativeReady().then(() =>
+    plugins().App?.addListener?.("appStateChange", (event) => {
+      if (event.isActive) run();
+    }),
+  );
   void Promise.resolve(listener).then((sub) => {
     if (!sub) return;
     if (disposed) void sub.remove();
@@ -225,9 +263,11 @@ export function onAppResume(callback: () => void) {
 export function onNativeDeepLink(callback: (url: string) => void) {
   let disposed = false;
   let appListener: CapacitorListener | null = null;
-  const listener = plugins().App?.addListener?.("appUrlOpen", (event) => {
-    if (!disposed && event.url) callback(event.url);
-  });
+  const listener = nativeReady().then(() =>
+    plugins().App?.addListener?.("appUrlOpen", (event) => {
+      if (!disposed && event.url) callback(event.url);
+    }),
+  );
   void Promise.resolve(listener).then((sub) => {
     if (!sub) return;
     if (disposed) void sub.remove();
@@ -242,9 +282,11 @@ export function onNativeDeepLink(callback: (url: string) => void) {
 export function onNativeBack(callback: (canGoBack: boolean) => void) {
   let disposed = false;
   let appListener: CapacitorListener | null = null;
-  const listener = plugins().App?.addListener?.("backButton", (event) => {
-    if (!disposed) callback(event.canGoBack !== false);
-  });
+  const listener = nativeReady().then(() =>
+    plugins().App?.addListener?.("backButton", (event) => {
+      if (!disposed) callback(event.canGoBack !== false);
+    }),
+  );
   void Promise.resolve(listener).then((sub) => {
     if (!sub) return;
     if (disposed) void sub.remove();
@@ -259,9 +301,8 @@ export function onNativeBack(callback: (canGoBack: boolean) => void) {
 export function onNativeNotificationOpen(callback: (path: string) => void) {
   let disposed = false;
   let appListener: CapacitorListener | null = null;
-  const listener = plugins().PushNotifications?.addListener?.(
-    "pushNotificationActionPerformed",
-    (event) => {
+  const listener = nativeReady().then(() =>
+    plugins().PushNotifications?.addListener?.("pushNotificationActionPerformed", (event) => {
       const data = event.notification?.data ?? {};
       const candidates = [data.url, data.deepLink, data.path];
       for (const candidate of candidates) {
@@ -270,7 +311,7 @@ export function onNativeNotificationOpen(callback: (path: string) => void) {
         if (path && !disposed) callback(path);
         if (path) return;
       }
-    },
+    }),
   );
   void Promise.resolve(listener).then((sub) => {
     if (!sub) return;

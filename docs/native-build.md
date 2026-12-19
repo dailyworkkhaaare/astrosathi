@@ -43,8 +43,18 @@ For a real iPhone, choose your Apple developer team once in Xcode under
 - **Single-page build:** the native app has no server. Every screen renders
   on the phone and talks to Supabase directly, the same as in the browser.
 
+## Native plugins
+
+Status bar, haptics, back button and deep links (App), keyboard, splash
+screen, push notifications and the Android navigation bar are installed.
+They load only inside the native app (`nativeReady()` in
+`src/lib/native-device.ts`); the web keeps its own fallbacks.
+
+Push notifications can ask for permission, but delivering them needs a
+Firebase project (`google-services.json` for Android) and an Apple push key,
+which are not set up yet.
+
 ## Not set up yet
 
-Native plugins (status bar, haptics, back button, keyboard, push), sign-in
-redirects back into the app, the app icon and splash screen, and the device
-checklist are the next Phase 5 steps.
+Sign-in redirects back into the app, the app icon and splash screen, and the
+device checklist are the next Phase 5 steps.

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Brain, ChevronDown, LockKeyhole, ShieldCheck, UserCheck } from "lucide-react";
+import { Brain, Check, ChevronDown, LockKeyhole, ShieldCheck, UserCheck } from "lucide-react";
 import { useRequireAuth } from "@/lib/require-auth";
 import { OnboardingShell } from "@/components/OnboardingShell";
 import { Button } from "@/components/ui/button";
@@ -73,9 +73,6 @@ function ConsentPage() {
         subtitle={t("consent.body")}
         footer={
           <>
-            <p className="mb-3 text-center text-xs leading-relaxed text-muted-foreground">
-              {canContinue ? t("consent.readyHint") : t("consent.continueHint")}
-            </p>
             <Button
               type="button"
               variant="primary"
@@ -108,6 +105,7 @@ function ConsentPage() {
               onChange={setAge}
               label={t("consent.ageLabel")}
               required
+              variant="check"
               icon={<UserCheck size={17} aria-hidden="true" />}
             />
             <SwitchRow
@@ -115,6 +113,7 @@ function ConsentPage() {
               onChange={setTerms}
               label={t("consent.termsLabel")}
               required
+              variant="check"
               icon={<ShieldCheck size={17} aria-hidden="true" />}
               expandable={{
                 summary: t("consent.termsSummary"),
@@ -127,6 +126,7 @@ function ConsentPage() {
               onChange={setPrivacy}
               label={t("consent.privacyLabel")}
               required
+              variant="check"
               icon={<LockKeyhole size={17} aria-hidden="true" />}
               expandable={{
                 summary: t("consent.privacySummary"),
@@ -171,7 +171,9 @@ function Group({
   return (
     <section>
       <div className="px-4 pb-2">
-        <h2 className="text-[0.8125rem] font-semibold text-muted-foreground">{title}</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground [:lang(hi)_&]:tracking-normal [:lang(mr)_&]:tracking-normal">
+          {title}
+        </h2>
         {note ? <p className="mt-0.5 text-xs text-muted-foreground">{note}</p> : null}
       </div>
       <div className="list-hairline overflow-hidden rounded-[0.875rem] bg-card shadow-[var(--as-elevation-1)] [--list-inset:3.75rem]">
@@ -193,6 +195,7 @@ function SwitchRow({
   icon,
   status,
   expandable,
+  variant = "switch",
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
@@ -201,6 +204,8 @@ function SwitchRow({
   icon: ReactNode;
   status?: string;
   expandable?: { summary: string; linkLabel: string; href: "/terms" | "/privacy" };
+  /** Agreements read as checkmarks; preferences stay switches. */
+  variant?: "switch" | "check";
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -230,24 +235,47 @@ function SwitchRow({
             </span>
           ) : null}
         </span>
-        <span className="relative inline-flex h-[1.9375rem] w-[3.1875rem] shrink-0">
-          <input
-            type="checkbox"
-            checked={checked}
-            onChange={(event) => {
-              const next = event.target.checked;
-              void triggerHaptic(next ? "selection" : "light");
-              onChange(next);
-            }}
-            className="peer absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-full bg-foreground/[0.16] transition-colors duration-[var(--motion-micro)] checked:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none"
-            aria-required={required || undefined}
-            aria-describedby={status ? statusId : undefined}
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0.5 top-0.5 h-[1.6875rem] w-[1.6875rem] rounded-full bg-white shadow-[var(--as-elevation-1)] transition-transform duration-[var(--motion-micro)] peer-checked:translate-x-5 motion-reduce:transition-none"
-          />
-        </span>
+        {variant === "check" ? (
+          <span className="relative inline-flex h-7 w-7 shrink-0">
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={(event) => {
+                const next = event.target.checked;
+                void triggerHaptic(next ? "selection" : "light");
+                onChange(next);
+              }}
+              className="peer absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-full border-2 border-foreground/30 transition-colors duration-[var(--motion-micro)] checked:border-accent checked:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none"
+              aria-required={required || undefined}
+              aria-describedby={status ? statusId : undefined}
+            />
+            <Check
+              size={16}
+              strokeWidth={3}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1.5 top-1.5 text-accent-foreground opacity-0 peer-checked:opacity-100"
+            />
+          </span>
+        ) : (
+          <span className="relative inline-flex h-[1.9375rem] w-[3.1875rem] shrink-0">
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={(event) => {
+                const next = event.target.checked;
+                void triggerHaptic(next ? "selection" : "light");
+                onChange(next);
+              }}
+              className="peer absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-full bg-foreground/[0.16] transition-colors duration-[var(--motion-micro)] checked:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none"
+              aria-required={required || undefined}
+              aria-describedby={status ? statusId : undefined}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0.5 top-0.5 h-[1.6875rem] w-[1.6875rem] rounded-full bg-white shadow-[var(--as-elevation-1)] transition-transform duration-[var(--motion-micro)] peer-checked:translate-x-5 motion-reduce:transition-none"
+            />
+          </span>
+        )}
       </label>
 
       {expandable ? (

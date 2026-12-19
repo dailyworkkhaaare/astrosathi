@@ -28,6 +28,7 @@ import {
   onNativeNotificationOpen,
   supportedDeepLinkPath,
 } from "../lib/native-device";
+import { completeNativeAuthLink } from "../lib/native-auth";
 import { APP_VERSION } from "../lib/preferences";
 import { clearAllChatDrafts } from "../lib/chat-draft";
 import { closeTopNativeOverlay } from "../lib/native-overlay-stack";
@@ -300,8 +301,11 @@ function NativeDeepLinkSync() {
   useEffect(
     () =>
       onNativeDeepLink((url) => {
-        const target = supportedDeepLinkPath(url);
-        if (target) navigateNativePath(target);
+        // Sign-in and reset links finish their session exchange first.
+        void completeNativeAuthLink(url).then((authPath) => {
+          const target = authPath ?? supportedDeepLinkPath(url);
+          if (target) navigateNativePath(target);
+        });
       }),
     [],
   );

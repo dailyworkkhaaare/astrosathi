@@ -85,7 +85,8 @@
     "heroBody": "Questions feel more personal when you can ask them in your own words. AstroSaathi is designed for English, हिन्दी, and मराठी from the very first hello.",
     "welcomePanel": "AstroSaathi multilingual welcome",
     "stepLabel": "Step 1 of 3",
-    "persistenceNote": "You can change this anytime in Settings."
+    "persistenceNote": "You can change this anytime in Settings.",
+    "continueIn": "Continue in English"
   },
   "auth": {
     "title": "Sign in",
@@ -157,7 +158,10 @@
       "doneTitle": "Your password is updated",
       "done": "Everything is ready. Taking you back to your chart…"
     },
-    "privacyNote": "Your details stay private, used only to cast your chart."
+    "privacyNote": "Your details stay private, used only to cast your chart.",
+    "legalAgree": "By continuing, you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
+    "haveAccount": "Already have an account?",
+    "continueWithEmail": "Continue with email"
   },
   "consent": {
     "eyebrow": "Your choices, clearly explained",
@@ -181,7 +185,7 @@
     "privacyLink": "Read full Privacy Policy",
     "optionalTitle": "Personalization (optional)",
     "memoryLabel": "Let AstroSaathi remember our past conversations to personalize guidance.",
-    "memoryHelp": "You can turn this off any time in Settings. Off by default.",
+    "memoryHelp": "You can turn this off any time in Settings.",
     "memoryOn": "Personalization on",
     "memoryOff": "Off by default",
     "disclosureTitle": "A gentle note",
@@ -399,6 +403,11 @@
         "subtitle": "Answers grounded in your Kundli.",
         "sample": "Why do I feel stuck in my career this year?",
         "placeholder": "Type your question"
+      },
+      "meanings": {
+        "ascendant": "How you meet the world",
+        "moon": "Your mind and feelings",
+        "sun": "Your core self"
       }
     },
     "varga": {
@@ -441,7 +450,7 @@
     "chartSelection": {
       "eyebrow": "Kundli explorer",
       "title": "Select a house",
-      "hint": "Choose a house in the chart or from the accessible list to review its exact chart facts.",
+      "hint": "Tap a house in the chart to see what sits there.",
       "selected": "Selected house",
       "clear": "Clear selection",
       "accessibleList": "House list"
@@ -546,7 +555,16 @@
       }
     },
     "askAnything": "Ask your chart anything",
-    "chatExample": "Why do I feel stuck in my career this year?"
+    "chatExample": "Why do I feel stuck in my career this year?",
+    "birthLine": {
+      "label": "Born",
+      "edit": "Edit birth details",
+      "timeUnknown": "time unknown"
+    },
+    "askHouses": {
+      "label": "What does each house mean?",
+      "seed": "What does each of the 12 houses in my chart cover, and which ones stand out for me?"
+    }
   },
   "signs": {
     "aries": "Aries",
@@ -763,7 +781,13 @@
       "w4": "Compatibility with a Leo partner"
     },
     "close": "Close",
-    "done": "Done"
+    "done": "Done",
+    "emptyNamaste": "Namaste, {{name}}",
+    "suggestionSource": {
+      "sky": "From today's sky",
+      "timing": "From your current period",
+      "start": "A good place to start"
+    }
   },
   "feedback": {
     "actions": "Response actions",
@@ -1546,6 +1570,17 @@
       "profileIncomplete": "Please complete your birth profile first.",
       "tryAgainLater": "Please try again in a moment.",
       "completeBirthProfile": "Complete birth profile"
+    },
+    "pending": {
+      "title": "Your reading is on its way",
+      "body": "Each morning we read today's sky against your chart. This one is still being written.",
+      "errorBody": "Check your connection and try again.",
+      "retry": "Try again",
+      "ask": "Ask instead",
+      "meanwhile": "Meanwhile",
+      "panchangLink": "Today's Panchang",
+      "horoscopeLink": "Today's horoscope",
+      "chartLink": "Your chart"
     }
   },
   "terms": {
@@ -1975,8 +2010,8 @@
     "loading": "Reading your journey…",
     "moduleError": "This part couldn't load",
     "moduleErrorBody": "Your other Journey records are unchanged.",
-    "noCurrentChapter": "Current timing is unavailable",
-    "noCurrentChapterBody": "The current timing lens will appear when your chart is available.",
+    "noCurrentChapter": "Your current chapter isn't ready yet",
+    "noCurrentChapterBody": "It appears here once your chart has loaded.",
     "approximate": "approx.",
     "untitledReflection": "Reflection",
     "askContext": {

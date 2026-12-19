@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ShieldCheck } from "lucide-react";
+import { Mail, ShieldCheck } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 import { OnboardingShell } from "@/components/OnboardingShell";
 import { LoadingState } from "@/components/states/LoadingState";
@@ -23,11 +23,16 @@ export const Route = createFileRoute("/auth")({
       { property: "og:description", content: "Sign in or create your AstroSaathi account." },
     ],
   }),
+  // `mode=signup` comes from the onboarding path, so new users land on
+  // "Create your account" rather than "Welcome back".
+  validateSearch: (search: Record<string, unknown>): { mode?: "signup" } =>
+    search.mode === "signup" ? { mode: "signup" } : {},
   component: AuthRoute,
 });
 
 type Mode = "signin" | "signup" | "forgot";
 
+const LEGAL_LINK = "font-semibold text-foreground underline underline-offset-2";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INPUT_CLASS =
   "h-11 bg-transparent text-[1.0625rem] text-foreground placeholder:text-muted-foreground/70 focus:outline-none -mx-2 w-[calc(100%+1rem)] rounded-md px-2 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
@@ -41,7 +46,10 @@ function AuthPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, loading: sessionLoading } = useAuthSession();
-  const [mode, setMode] = useState<Mode>("signin");
+  const { mode: initialMode } = Route.useSearch();
+  const [mode, setMode] = useState<Mode>(initialMode ?? "signin");
+  // New users first see the sign-up options; the email form opens on demand.
+  const [showOptions, setShowOptions] = useState(initialMode === "signup");
   const [values, setValues] = useState({ name: "", email: "", password: "", confirm: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -66,6 +74,7 @@ function AuthPage() {
 
   const switchMode = (next: Mode) => {
     void triggerHaptic("selection");
+    setShowOptions(false);
     setMode(next);
     setErrors({});
     setFormError(null);
@@ -183,6 +192,70 @@ function AuthPage() {
 
   const done = (mode === "signup" && !!confirmSent) || (mode === "forgot" && resetSent);
 
+  if (showOptions) {
+    return (
+      <main className="min-h-dvh w-full bg-background px-4 pt-[calc(var(--as-safe-top)+0.75rem)] text-foreground sm:px-6 md:pt-12">
+        <OnboardingShell
+          step={2}
+          title={t("auth.signUpTitle")}
+          subtitle={t("auth.signUpSubtitle")}
+          onBack={() => void navigate({ to: "/language" })}
+          footer={
+            <>
+              <p className="px-2 text-center text-xs leading-5 text-muted-foreground">
+                <Trans
+                  i18nKey="auth.legalAgree"
+                  components={{
+                    terms: <Link to="/terms" className={LEGAL_LINK} />,
+                    privacy: <Link to="/privacy" className={LEGAL_LINK} />,
+                  }}
+                />
+              </p>
+              <button
+                type="button"
+                onClick={() => switchMode("signin")}
+                className="tap-press mt-2 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full text-[0.9375rem] text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {t("auth.haveAccount")}
+                <span className="font-semibold text-accent">{t("auth.signInTab")}</span>
+              </button>
+            </>
+          }
+        >
+          {formError && (
+            <div
+              role="alert"
+              className="mb-4 rounded-[0.875rem] border border-destructive/40 bg-destructive/10 px-3.5 py-3 text-sm text-destructive-strong"
+            >
+              {formError}
+            </div>
+          )}
+          <div className="mt-6 space-y-3">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={onGoogle}
+              disabled={googleLoading}
+              className="min-h-[3.375rem] w-full gap-3 rounded-full border-border/80 bg-surface-raised text-[1.0625rem] font-semibold"
+            >
+              <GoogleLogo />
+              {googleLoading ? t("auth.loading") : t("auth.continueWithGoogle")}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => switchMode("signup")}
+              className="min-h-[3.375rem] w-full gap-3 rounded-full border-border/80 bg-transparent text-[1.0625rem] font-semibold"
+            >
+              <Mail size={20} aria-hidden="true" />
+              {t("auth.continueWithEmail")}
+            </Button>
+          </div>
+        </OnboardingShell>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-dvh w-full bg-background px-4 pt-[calc(var(--as-safe-top)+0.75rem)] text-foreground sm:px-6 md:pt-12">
       <OnboardingShell
@@ -218,17 +291,14 @@ function AuthPage() {
                           : "auth.sendReset",
                     )}
               </Button>
-              <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-xs leading-5 text-muted-foreground">
-                <ShieldCheck size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
-                <span>
-                  {t("auth.privacyNote")}{" "}
-                  <Link
-                    to="/privacy"
-                    className="font-semibold text-foreground underline-offset-2 hover:underline"
-                  >
-                    {t("common.privacy")}
-                  </Link>
-                </span>
+              <p className="mt-3 px-2 text-center text-xs leading-5 text-muted-foreground">
+                <Trans
+                  i18nKey="auth.legalAgree"
+                  components={{
+                    terms: <Link to="/terms" className={LEGAL_LINK} />,
+                    privacy: <Link to="/privacy" className={LEGAL_LINK} />,
+                  }}
+                />
               </p>
             </>
           )

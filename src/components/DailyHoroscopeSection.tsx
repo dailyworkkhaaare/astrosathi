@@ -3,6 +3,7 @@ import { Briefcase, ChevronDown, Heart, Leaf, Sparkles, Sun } from "lucide-react
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ReadingPending } from "@/components/ReadingPending";
 import { useDailyHoroscope, type DailyHoroscopeReason } from "@/lib/queries";
 import { triggerHaptic } from "@/lib/native-device";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,11 @@ const AREA_ICON: Record<string, typeof Sparkles> = {
 export function DailyHoroscopeSection() {
   const { t, i18n } = useTranslation();
   const lang = (i18n.language || "en").slice(0, 2);
-  const { data, isLoading, isError } = useDailyHoroscope(lang);
+  const { data, isLoading, isError, isFetching, refetch } = useDailyHoroscope(lang);
+  const meanwhile = [
+    { to: "/today/panchang" as const, label: t("sections.pending.panchangLink") },
+    { to: "/home" as const, label: t("sections.pending.chartLink") },
+  ];
 
   return (
     <section aria-labelledby="daily-horoscope-heading" className="space-y-6">
@@ -50,9 +55,13 @@ export function DailyHoroscopeSection() {
           <div className="mt-6 h-28 animate-pulse rounded-2xl bg-muted" />
         </div>
       ) : isError ? (
-        <div className="rounded-lg border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
-          <p className="text-sm text-muted-foreground">{t("sections.horoscope.loadError")}</p>
-        </div>
+        <ReadingPending
+          title={t("sections.horoscope.loadError")}
+          body={t("sections.pending.errorBody")}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+          meanwhile={meanwhile}
+        />
       ) : data?.incomplete ? (
         <div className="rounded-lg border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
           <p className="text-sm text-foreground">{t("sections.horoscope.completeProfile")}</p>
@@ -64,9 +73,13 @@ export function DailyHoroscopeSection() {
           </Link>
         </div>
       ) : !data?.summary ? (
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
-          <p className="text-sm text-muted-foreground">{t("sections.horoscope.empty")}</p>
-        </div>
+        <ReadingPending
+          title={t("sections.pending.title")}
+          body={t("sections.pending.body")}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+          meanwhile={meanwhile}
+        />
       ) : (
         <div className="space-y-6">
           <article className="rounded-lg border border-accent/20 bg-card p-5 shadow-[var(--shadow-elevated)] sm:p-8">

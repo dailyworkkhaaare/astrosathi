@@ -372,6 +372,9 @@ const SIDEBAR_STORAGE_KEY = "astrosaathi:chat:sidebar";
 
 const MAX_SUGGESTIONS = 4;
 
+// Where a suggested prompt comes from, shown as a small "why" label.
+type SuggestedPrompt = { text: string; source: "sky" | "timing" | "start" };
+
 // Builds the empty-state suggestion chips from today's real transit facts
 // (same data as Home's "Today" panorama, reused via the shared query cache —
 // no extra fetch here). Falls back to fact-free evergreen prompts whenever
@@ -388,24 +391,26 @@ function buildSuggestedPrompts(
     }>;
   } | null,
   ascSignIndex: number | null,
-): string[] {
-  const prompts: string[] = [];
+): SuggestedPrompt[] {
+  const prompts: SuggestedPrompt[] = [];
   const moon = transits?.moon ?? null;
   const planets = transits?.planets ?? [];
 
   if (moon) {
-    prompts.push(
-      t("chat.suggestions.moonSign", {
+    prompts.push({
+      text: t("chat.suggestions.moonSign", {
         sign: t(`signs.${SIGN_KEYS_BY_INDEX[moon.signIndex]}`),
         nakshatra: NAKSHATRAS[moon.nakshatraIndex] ?? "",
       }),
-    );
+      source: "sky",
+    });
     if (ascSignIndex != null) {
-      prompts.push(
-        t("chat.suggestions.moonHouse", {
+      prompts.push({
+        text: t("chat.suggestions.moonHouse", {
           house: houseFor(moon.signIndex, ascSignIndex),
         }),
-      );
+        source: "sky",
+      });
     }
   }
 
@@ -417,19 +422,20 @@ function buildSuggestedPrompts(
   if (ingressSoon) {
     const key = PLANET_KEY_BY_CODE[ingressSoon.planet];
     if (key) {
-      prompts.push(
-        t("chat.suggestions.ingressSoon", {
+      prompts.push({
+        text: t("chat.suggestions.ingressSoon", {
           planet: t(`home.planets.${key}`),
           sign: t(`signs.${SIGN_KEYS_BY_INDEX[ingressSoon.nextSignIndex as number]}`),
         }),
-      );
+        source: "sky",
+      });
     }
   }
 
-  const evergreen = [
-    t("chat.suggestions.dasha"),
-    t("chat.suggestions.week"),
-    t("chat.suggestions.general"),
+  const evergreen: SuggestedPrompt[] = [
+    { text: t("chat.suggestions.dasha"), source: "timing" },
+    { text: t("chat.suggestions.week"), source: "start" },
+    { text: t("chat.suggestions.general"), source: "start" },
   ];
   for (const e of evergreen) {
     if (prompts.length >= MAX_SUGGESTIONS) break;
@@ -2024,7 +2030,9 @@ function ChatPage() {
                     <div className="motion-fade-up mx-auto flex w-full max-w-2xl flex-1 flex-col">
                       <div className="flex flex-1 flex-col items-center justify-center gap-2.5 px-2 py-6 text-center">
                         <AskSigil />
-                        <p className={ASK_EYEBROW}>{t("chat.emptyEyebrow")}</p>
+                        <p className={ASK_EYEBROW}>
+                          {profileName ? t("chat.emptyNamaste", { name }) : t("chat.emptyEyebrow")}
+                        </p>
                         <h1 className="font-display text-[1.75rem] font-semibold leading-tight text-foreground sm:text-3xl md:text-4xl">
                           {t("chat.emptyGreeting")}
                         </h1>
@@ -2037,19 +2045,27 @@ function ChatPage() {
                           <p id="chat-try-asking" className={ASK_SECTION_LABEL}>
                             {t("chat.tryAsking")}
                           </p>
-                          <ul aria-labelledby="chat-try-asking" className="flex flex-col gap-2">
-                            {visibleSuggestions.map((text, i) => (
+                          <ul
+                            aria-labelledby="chat-try-asking"
+                            className="list-hairline overflow-hidden rounded-[0.875rem] bg-card shadow-[var(--as-elevation-1)]"
+                          >
+                            {visibleSuggestions.map(({ text, source }, i) => (
                               <li key={i}>
                                 <button
                                   type="button"
                                   onClick={() => handleSuggestionClick(text)}
-                                  className="tap-press flex h-full min-h-[3.25rem] w-full items-center gap-3 rounded-2xl bg-card px-3.5 py-3 text-left text-[0.9375rem] leading-snug text-foreground shadow-[var(--as-elevation-1)] transition-colors hover:bg-foreground/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  className="tap-press flex min-h-[3.75rem] w-full items-center gap-3 px-3.5 py-2.5 text-left text-foreground transition-colors hover:bg-foreground/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                                 >
-                                  <span className="min-w-0 flex-1">{text}</span>
+                                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                                    <span className="text-xs text-muted-foreground">
+                                      {t(`chat.suggestionSource.${source}`)}
+                                    </span>
+                                    <span className="text-[0.9375rem] leading-snug">{text}</span>
+                                  </span>
                                   <ArrowRight
                                     size={16}
                                     strokeWidth={2.4}
-                                    className="shrink-0 text-primary"
+                                    className="shrink-0 text-[var(--as-color-action-ask)]"
                                     aria-hidden="true"
                                   />
                                 </button>

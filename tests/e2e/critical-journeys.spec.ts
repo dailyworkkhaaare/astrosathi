@@ -61,7 +61,7 @@ test.describe("onboarding routing", () => {
     await installSupabaseMock(page, { onboardingState: "birth_pending" });
     await page.goto("/today");
     await expect(page).toHaveURL(/\/onboarding\/birth$/);
-    await expect(page.getByRole("heading", { name: "Your birth details" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "About you" })).toBeVisible();
   });
 
   test("birth details reveal the time and place fields after identity", async ({ page }) => {
@@ -74,7 +74,7 @@ test.describe("onboarding routing", () => {
     await expect(page.getByLabel("Full name")).toHaveAttribute("enterkeyhint", "next");
     await page.getByRole("button", { name: "Continue to birth details" }).click();
 
-    await expect(page.getByText("Birth details", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your birth details" })).toBeVisible();
     await expect(page.getByLabel("Date of birth")).toBeVisible();
     await expect(page.getByLabel("Place of birth")).toBeVisible();
     await expect(page.getByLabel("Date of birth")).toHaveAttribute("enterkeyhint", "next");
@@ -1808,7 +1808,8 @@ test.describe("authenticated critical journeys", () => {
     });
 
     await page.goto("/journal");
-    await page.getByRole("button", { name: "Ask about this reflection" }).click();
+    await page.getByRole("button", { name: "Options for A turning point" }).click();
+    await page.getByRole("menuitem", { name: "Ask about this reflection" }).click();
 
     const sheet = page.getByRole("dialog", { name: "Ask with this context?" });
     await expect(sheet).toBeVisible();

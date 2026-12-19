@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 import type { Session } from "@supabase/supabase-js";
 
 import { supabase } from "@/integrations/supabase/client";
+import { authRedirectUrl, isNativeApp, openNativeOAuth } from "@/lib/native-auth";
 
 export type MockUser = { id: string; email: string; name?: string };
 export type AuthResult = { user: MockUser; needsConfirmation?: boolean } | { error: string };
@@ -167,11 +168,6 @@ function mapError(msg: string | undefined): string {
   return "generic";
 }
 
-function siteOrigin(): string {
-  if (typeof window !== "undefined") return window.location.origin;
-  return "";
-}
-
 // ---------- auth actions ----------
 
 export const mockAuth = {
@@ -192,7 +188,7 @@ export const mockAuth = {
       password,
       options: {
         data: { name },
-        emailRedirectTo: `${siteOrigin()}/auth/callback`,
+        emailRedirectTo: authRedirectUrl("/auth/callback"),
       },
     });
     if (error) return { error: mapError(error.message) };
@@ -210,16 +206,32 @@ export const mockAuth = {
   async resetPassword(email: string): Promise<AuthResult> {
     if (!email) return { error: "invalidEmail" };
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${siteOrigin()}/reset-password`,
+      redirectTo: authRedirectUrl("/reset-password"),
     });
     if (error) return { error: mapError(error.message) };
     return { user: { id: "", email } };
   },
 
   async signInWithGoogle(): Promise<{ error?: string; redirected?: boolean }> {
+    if (isNativeApp()) {
+      // Google blocks sign-in inside embedded web views, so the app opens it
+      // in the system browser and finishes when astrosaathi:// links back.
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: authRedirectUrl("/auth/callback"), skipBrowserRedirect: true },
+      });
+      if (error || !data.url) return { error: mapError(error?.message ?? "") };
+      try {
+        await openNativeOAuth(data.url);
+      } catch {
+        return { error: "generic" };
+      }
+      return { redirected: true };
+    }
+
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${siteOrigin()}/auth/callback` },
+      options: { redirectTo: authRedirectUrl("/auth/callback") },
     });
 
     if (error) return { error: mapError(error.message) };

@@ -68,10 +68,11 @@ function LanguagePage() {
         footer={
           <Link
             to="/auth"
+            search={{ mode: "signup" }}
             onClick={() => void triggerHaptic("selection")}
             className="tap-press flex min-h-[3.375rem] w-full items-center justify-center rounded-full bg-primary px-6 text-[1.0625rem] font-semibold text-primary-foreground shadow-[var(--as-elevation-glow)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            {t("common.continue")}
+            {t("language.continueIn")}
           </Link>
         }
       >

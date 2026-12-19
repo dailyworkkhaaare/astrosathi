@@ -63,6 +63,7 @@ export function CosmosOverview({ onSelectTab }: { onSelectTab: (tab: CosmosOverv
     {
       key: "ascendant",
       label: t("home.overview.placements.ascendant"),
+      meaning: t("home.overview.meanings.ascendant"),
       planet: ascendant,
     },
     {
@@ -70,9 +71,15 @@ export function CosmosOverview({ onSelectTab }: { onSelectTab: (tab: CosmosOverv
       label: moon?.nakshatraName
         ? `${t("home.planets.moon")} · ${moon.nakshatraName}`
         : t("home.planets.moon"),
+      meaning: t("home.overview.meanings.moon"),
       planet: moon,
     },
-    { key: "sun", label: t("home.planets.sun"), planet: sun },
+    {
+      key: "sun",
+      label: t("home.planets.sun"),
+      meaning: t("home.overview.meanings.sun"),
+      planet: sun,
+    },
   ];
 
   return (
@@ -102,10 +109,10 @@ export function CosmosOverview({ onSelectTab }: { onSelectTab: (tab: CosmosOverv
           </div>
         ) : (
           <dl className="list-hairline overflow-hidden rounded-[0.875rem] bg-card shadow-[var(--as-elevation-1)] [--list-inset:4.5rem]">
-            {rows.map(({ key, label, planet }) => {
+            {rows.map(({ key, label, meaning, planet }) => {
               const sign = planet?.signKey ? t(`signs.${planet.signKey}`) : planet?.signName || "—";
               return (
-                <div key={key} className="flex min-h-16 items-center gap-3.5 px-4 py-2">
+                <div key={key} className="flex min-h-[4.5rem] items-center gap-3.5 px-4 py-2.5">
                   {planet?.signKey ? (
                     <AstroArt kind="sign" name={planet.signKey} size={40} />
                   ) : (
@@ -117,6 +124,9 @@ export function CosmosOverview({ onSelectTab }: { onSelectTab: (tab: CosmosOverv
                   <div className="min-w-0 flex-1">
                     <dt className="text-xs text-muted-foreground">{label}</dt>
                     <dd className="text-[1.0625rem] font-semibold text-foreground">{sign}</dd>
+                    <dd className="text-[0.8125rem] leading-snug text-muted-foreground">
+                      {meaning}
+                    </dd>
                   </div>
                   <dd className="shrink-0 text-[0.9375rem] text-muted-foreground">
                     {planet?.house != null

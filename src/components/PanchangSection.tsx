@@ -1,13 +1,18 @@
 import { CalendarDays, Clock3, Sunrise, Sunset } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { ReadingPending } from "@/components/ReadingPending";
 import { NAKSHATRAS } from "@/lib/charts";
 import { computePanchang, computeDayTimes } from "@/lib/panchang";
 import { usePanchang } from "@/lib/queries";
 
 export function PanchangSection() {
   const { t, i18n } = useTranslation();
-  const { data, isLoading, isError } = usePanchang();
+  const { data, isLoading, isError, isFetching, refetch } = usePanchang();
+  const meanwhile = [
+    { to: "/today/horoscope" as const, label: t("sections.pending.horoscopeLink") },
+    { to: "/home" as const, label: t("sections.pending.chartLink") },
+  ];
 
   const panchang = data ? computePanchang(data.sunLon, data.moonLon) : null;
   const nakshatra = data?.nakshatraIndex != null ? (NAKSHATRAS[data.nakshatraIndex] ?? "—") : "—";
@@ -57,9 +62,20 @@ export function PanchangSection() {
       {isLoading ? (
         <LoadingState />
       ) : isError ? (
-        <StateCard>{t("sections.panchang.loadError")}</StateCard>
+        <ReadingPending
+          title={t("sections.panchang.loadError")}
+          body={t("sections.pending.errorBody")}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+          meanwhile={meanwhile}
+        />
       ) : !panchang ? (
-        <StateCard>{t("sections.panchang.empty")}</StateCard>
+        <ReadingPending
+          title={t("sections.panchang.empty")}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+          meanwhile={meanwhile}
+        />
       ) : (
         <div className="space-y-6">
           <article className="rounded-lg border border-accent/20 bg-card p-5 shadow-[var(--shadow-elevated)] sm:p-8">

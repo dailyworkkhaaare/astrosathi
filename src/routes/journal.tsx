@@ -47,7 +47,13 @@ import {
   useRestampJournalEntry,
   useUpdateJournalEntry,
 } from "@/lib/queries";
-import { MOODS, type JournalEntry, type JournalEntryInput, type Mood } from "@/lib/journal";
+import {
+  firstLine,
+  MOODS,
+  type JournalEntry,
+  type JournalEntryInput,
+  type Mood,
+} from "@/lib/journal";
 
 export const Route = createFileRoute("/journal")({
   head: () => ({
@@ -130,13 +136,15 @@ function skyLine(entry: JournalEntry, t: (key: string, opts?: Record<string, unk
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 
-function shortEntryDate(dateStr: string, locale: string): string {
+/** Weekday and day number for the row's date chip, e.g. "Wed" and "17". */
+function dayChip(dateStr: string, locale: string): { weekday: string; day: string } | null {
   const d = parseLocalDate(dateStr);
-  if (!d) return dateStr;
-  return d.toLocaleDateString(locale === "en" ? "en-IN" : locale, {
-    day: "numeric",
-    month: "short",
-  });
+  if (!d) return null;
+  const loc = locale === "en" ? "en-IN" : locale;
+  return {
+    weekday: d.toLocaleDateString(loc, { weekday: "short" }),
+    day: d.toLocaleDateString(loc, { day: "numeric" }),
+  };
 }
 
 const MOOD_DOT: Record<Mood, string> = {
@@ -321,7 +329,7 @@ function JournalPage() {
                   >
                     {monthLabel(key, i18n.language)}
                   </h2>
-                  <ul className="list-hairline overflow-hidden rounded-[0.875rem] bg-card shadow-[var(--as-elevation-1)] [--list-inset:2.375rem]">
+                  <ul className="list-hairline overflow-hidden rounded-[0.875rem] bg-card shadow-[var(--as-elevation-1)] [--list-inset:4.25rem]">
                     {monthEntries.map((entry) => (
                       <EntryRow
                         key={entry.id}
@@ -409,8 +417,13 @@ function EntryRow({
   onRefreshAstrology: () => void;
 }) {
   const { t } = useTranslation();
-  const title = entry.title || t("journey.untitledReflection");
+  const title = entry.title || firstLine(entry.content) || t("journey.untitledReflection");
   const stamped = hasStampedContext(entry);
+  const chip = dayChip(entry.entry_date, locale);
+  const meta = [entry.mood ? t(`journal.moods.${entry.mood}`) : null, skyLine(entry, t)]
+    .filter(Boolean)
+    .join(" · ");
+  const secondLine = meta || (entry.title ? entry.content : "");
   return (
     <li className="flex items-center pr-1">
       <button
@@ -418,33 +431,24 @@ function EntryRow({
         onClick={onEdit}
         className="tap-press flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pl-4 pr-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        {entry.mood ? (
+        {chip ? (
           <span
-            role="img"
-            aria-label={t(`journal.moods.${entry.mood}`)}
-            className={cn("h-2 w-2 shrink-0 rounded-full", MOOD_DOT[entry.mood])}
-          />
-        ) : (
-          <span aria-hidden="true" className="h-2 w-2 shrink-0" />
-        )}
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex items-baseline justify-between gap-2.5">
-            <span className="truncate text-base font-semibold text-foreground">{title}</span>
-            <span className="shrink-0 text-xs text-muted-foreground">
-              {shortEntryDate(entry.entry_date, locale)}
+            aria-hidden="true"
+            className="flex w-10 shrink-0 flex-col items-center leading-tight"
+          >
+            <span className="text-[0.6875rem] font-semibold uppercase text-muted-foreground">
+              {chip.weekday}
             </span>
+            <span className="text-lg font-semibold text-foreground">{chip.day}</span>
           </span>
-          <span className="truncate text-sm text-muted-foreground">{entry.content}</span>
+        ) : null}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="sr-only">{formatEntryDate(entry.entry_date, locale)}</span>
+          <span className="truncate text-base font-semibold text-foreground">{title}</span>
+          {secondLine ? (
+            <span className="truncate text-sm text-muted-foreground">{secondLine}</span>
+          ) : null}
         </span>
-      </button>
-      <button
-        type="button"
-        onClick={onAsk}
-        aria-label={t("journey.askContext.reflectionAction")}
-        title={t("journey.askContext.reflectionAction")}
-        className="tap-press grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--as-color-action-ask)] hover:bg-foreground/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <MessageCircle size={18} aria-hidden="true" />
       </button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -460,6 +464,17 @@ function EntryRow({
           align="end"
           className="min-w-[12rem] rounded-xl border-border bg-card p-1.5 shadow-[var(--shadow-elevated)]"
         >
+          <DropdownMenuItem
+            onClick={onAsk}
+            className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-3 text-sm text-foreground"
+          >
+            <MessageCircle
+              size={15}
+              aria-hidden="true"
+              className="text-[var(--as-color-action-ask)]"
+            />
+            {t("journey.askContext.reflectionAction")}
+          </DropdownMenuItem>
           <DropdownMenuItem
             onClick={onEdit}
             className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-3 text-sm text-foreground"

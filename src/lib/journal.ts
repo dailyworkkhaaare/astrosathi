@@ -16,6 +16,16 @@ export const MOODS = [
 ] as const;
 export type Mood = (typeof MOODS)[number];
 
+/** An untitled reflection is named by its opening words, not a generic label. */
+export function firstLine(content: string): string {
+  const line =
+    content
+      .split(/\r?\n/)
+      .find((l) => l.trim())
+      ?.trim() ?? "";
+  return line.length > 80 ? `${line.slice(0, 80).trimEnd()}…` : line;
+}
+
 // The four moods that get the amber accent tint. Design.md bans red; the app's
 // --color-destructive token is already amber, so these are the "please handle
 // with care" moods — not error states.

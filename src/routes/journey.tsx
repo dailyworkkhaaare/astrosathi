@@ -29,7 +29,7 @@ import type { DashaMaha } from "@/lib/charts";
 import { triggerHaptic } from "@/lib/native-device";
 import { useRequireOnboarding } from "@/lib/require-auth";
 import { useDasha, useJournal, useLifeEvents, useSentNudges } from "@/lib/queries";
-import type { JournalEntry } from "@/lib/journal";
+import { firstLine, type JournalEntry } from "@/lib/journal";
 import type { LifeEvent, LifeEventCategory } from "@/lib/life-events";
 import type { ProactiveNudge } from "@/lib/proactive";
 
@@ -517,7 +517,7 @@ function JournalRow({ entry }: { entry: JournalEntry }) {
     >
       <span className="flex items-baseline justify-between gap-2.5">
         <span className="min-w-0 truncate text-base text-foreground">
-          {entry.title || t("journey.untitledReflection")}
+          {entry.title || firstLine(entry.content) || t("journey.untitledReflection")}
         </span>
         {date && (
           <span className="shrink-0 text-xs text-muted-foreground">
@@ -526,7 +526,11 @@ function JournalRow({ entry }: { entry: JournalEntry }) {
         )}
       </span>
       <span className="truncate text-[0.8125rem] text-muted-foreground">
-        {excerpt(entry.content, 120)}
+        {entry.title
+          ? excerpt(entry.content, 120)
+          : entry.mood
+            ? t(`journal.moods.${entry.mood}`)
+            : ""}
       </span>
     </Link>
   );

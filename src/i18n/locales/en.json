@@ -2010,8 +2010,8 @@
     "loading": "Reading your journey…",
     "moduleError": "This part couldn't load",
     "moduleErrorBody": "Your other Journey records are unchanged.",
-    "noCurrentChapter": "Current timing is unavailable",
-    "noCurrentChapterBody": "The current timing lens will appear when your chart is available.",
+    "noCurrentChapter": "Your current chapter isn't ready yet",
+    "noCurrentChapterBody": "It appears here once your chart has loaded.",
     "approximate": "approx.",
     "untitledReflection": "Reflection",
     "askContext": {

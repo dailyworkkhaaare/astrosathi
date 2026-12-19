@@ -2009,8 +2009,8 @@
     "loading": "तुमचा प्रवास वाचत आहोत…",
     "moduleError": "हा भाग लोड होऊ शकला नाही",
     "moduleErrorBody": "Journey मधील तुमच्या इतर नोंदी सुरक्षित आहेत.",
-    "noCurrentChapter": "सध्याचा काळ उपलब्ध नाही",
-    "noCurrentChapterBody": "तुमची कुंडली उपलब्ध झाल्यावर सध्याचा काळ इथे दिसेल.",
+    "noCurrentChapter": "तुमचा सध्याचा अध्याय अजून तयार नाही",
+    "noCurrentChapterBody": "कुंडली लोड झाल्यावर तो इथे दिसेल.",
     "approximate": "अंदाजे",
     "untitledReflection": "चिंतन",
     "askContext": {

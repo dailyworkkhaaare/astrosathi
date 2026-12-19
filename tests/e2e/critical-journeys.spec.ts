@@ -1808,7 +1808,8 @@ test.describe("authenticated critical journeys", () => {
     });
 
     await page.goto("/journal");
-    await page.getByRole("button", { name: "Ask about this reflection" }).click();
+    await page.getByRole("button", { name: "Options for A turning point" }).click();
+    await page.getByRole("menuitem", { name: "Ask about this reflection" }).click();
 
     const sheet = page.getByRole("dialog", { name: "Ask with this context?" });
     await expect(sheet).toBeVisible();

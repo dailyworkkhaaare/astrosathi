@@ -301,7 +301,11 @@ function NudgeCard({
         {nudge.body && (
           <p className="mt-1.5 text-sm leading-snug text-muted-foreground">{nudge.body}</p>
         )}
-        {nudge.topic && <p className="mt-1 text-xs text-accent">{nudge.topic}</p>}
+        {nudge.topic && (
+          <p className="mt-1 text-xs text-accent">
+            {t(`settings.memory.topics.${nudge.topic}`, { defaultValue: nudge.topic })}
+          </p>
+        )}
         <div className="-ml-3 mt-1 flex items-center gap-1">
           <button
             type="button"

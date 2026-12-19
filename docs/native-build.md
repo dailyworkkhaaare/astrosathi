@@ -98,6 +98,8 @@ The tool also reformats `android/app/src/main/AndroidManifest.xml`; discard
 that change. On Android 12 and newer the system launch screen uses the brand
 navy from `res/values/ic_launcher_background.xml`.
 
-## Not set up yet
+## Testing on a phone
 
-The device checklist is the last Phase 5 step.
+Use the device checklist in
+`docs/design-decisions/store-readiness-checklist.md` (section "On a Real
+Device") before each store build.

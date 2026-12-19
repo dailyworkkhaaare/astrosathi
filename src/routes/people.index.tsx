@@ -140,7 +140,7 @@ function PeoplePage() {
         ) : (
           <ul
             aria-label={t("people.listAria", { count })}
-            className="list-hairline overflow-hidden rounded-[0.875rem] bg-card shadow-[var(--as-elevation-1)] [--list-inset:4.25rem]"
+            className="list-hairline overflow-hidden rounded-[0.875rem] border border-[var(--as-list-separator)] bg-card shadow-[var(--as-elevation-1)] [--list-inset:4.25rem]"
           >
             {(people ?? []).map((p) => {
               const relation = RELATIONS.includes(p.relation as Relation)

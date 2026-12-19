@@ -1,12 +1,16 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  Brain,
+  CalendarDays,
+  ChevronRight,
   History,
   LayoutGrid,
   MessageCircle,
   Orbit,
   PanelLeftClose,
   PanelLeftOpen,
+  Settings,
   Sun,
   UsersRound,
 } from "lucide-react";
@@ -42,7 +46,12 @@ import {
   triggerHaptic,
   type AppPlatform,
 } from "@/lib/native-device";
-import { applyTheme, bindSystemThemeListener, getPreferences } from "@/lib/preferences";
+import {
+  applyTheme,
+  bindSystemThemeListener,
+  getPreferences,
+  loadPreferencesFromProfile,
+} from "@/lib/preferences";
 import { useChartGatewayCacheControls, usePlanets } from "@/lib/queries";
 
 type MobileWorldItem = {
@@ -361,7 +370,7 @@ function MoonSignAvatar({
   size = "default",
 }: {
   avatar: ReturnType<typeof useMoonSignAvatar>;
-  size?: "default" | "mobile";
+  size?: "default" | "mobile" | "sheet";
 }) {
   if (avatar.moonSignKey) {
     // The gold Moon-sign coin replaces the text glyph, which some platforms
@@ -371,7 +380,7 @@ function MoonSignAvatar({
         <AstroArt
           kind="sign"
           name={avatar.moonSignKey}
-          size={size === "mobile" ? 40 : 32}
+          size={size === "sheet" ? 64 : size === "mobile" ? 40 : 32}
           priority
         />
       </span>
@@ -381,7 +390,11 @@ function MoonSignAvatar({
     <span
       className={
         "relative grid shrink-0 place-items-center rounded-full bg-accent/15 font-display text-accent ring-1 ring-accent/20 " +
-        (size === "mobile" ? "h-8 w-8 text-xl" : "h-7 w-7 text-lg")
+        (size === "sheet"
+          ? "h-14 w-14 text-3xl"
+          : size === "mobile"
+            ? "h-8 w-8 text-xl"
+            : "h-7 w-7 text-lg")
       }
       aria-hidden="true"
       title={avatar.title}
@@ -478,6 +491,7 @@ function MobileProfileLauncher({ user }: { user: MockUser }) {
   const { t } = useTranslation();
   const cache = useChartGatewayCacheControls();
   const avatar = useMoonSignAvatar(user);
+  const [memoryOn, setMemoryOn] = useState(() => getPreferences().memory_opt_in);
   const onSignOut = () => {
     cache.clear();
     void mockAuth.signOut();
@@ -485,7 +499,13 @@ function MobileProfileLauncher({ user }: { user: MockUser }) {
 
   return (
     <div className="absolute right-[calc(1rem+var(--as-safe-right))] top-[calc(var(--as-safe-top)+2.5rem)] z-40 sm:right-6 md:hidden">
-      <Drawer>
+      <Drawer
+        onOpenChange={(open) => {
+          if (!open) return;
+          setMemoryOn(getPreferences().memory_opt_in);
+          void loadPreferencesFromProfile().then((p) => setMemoryOn(p.memory_opt_in));
+        }}
+      >
         <DrawerTrigger asChild>
           <button
             type="button"
@@ -502,24 +522,45 @@ function MobileProfileLauncher({ user }: { user: MockUser }) {
           </button>
         </DrawerTrigger>
         <DrawerContent className="rounded-t-lg border-border bg-background px-4 pb-[calc(1rem+var(--as-safe-bottom))]">
-          <DrawerHeader className="px-1 pb-4 pt-6 text-left">
-            <DrawerTitle>{t("nav.profileSettings")}</DrawerTitle>
+          <DrawerHeader className="flex flex-col items-center gap-2 px-1 pb-5 pt-5 text-center">
+            <DrawerTitle className="sr-only">{t("nav.profileSettings")}</DrawerTitle>
+            <MoonSignAvatar avatar={avatar} size="sheet" />
             <DrawerDescription asChild>
-              <ProfileIdentity user={user} />
+              <div className="min-w-0 max-w-full">
+                <p className="truncate text-lg font-semibold text-foreground">
+                  {user.name?.trim() || t("settings.profile.nameFallback")}
+                </p>
+                <p className="truncate text-sm text-muted-foreground" dir="ltr">
+                  {user.email}
+                </p>
+              </div>
             </DrawerDescription>
           </DrawerHeader>
-          <div className="space-y-2">
-            <MobileProfileLink to="/onboarding/birth" label={t("settings.profile.editBirth")} />
-            <MobileProfileLink to="/settings" label={t("settings.title")} />
-            <MobileProfileLink to="/settings/memory" label={t("settings.profile.memory")} />
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="tap-press flex min-h-11 w-full items-center rounded-xl px-4 text-left text-sm font-medium text-destructive-strong hover:bg-destructive/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t("settings.account.signOut")}
-            </button>
-          </div>
+          <ul className="list-hairline overflow-hidden rounded-[0.875rem] bg-card shadow-[var(--as-elevation-1)] [--list-inset:3.625rem]">
+            <MobileProfileLink
+              to="/onboarding/birth"
+              icon={<CalendarDays size={17} />}
+              label={t("settings.profile.editBirth")}
+            />
+            <MobileProfileLink
+              to="/settings/memory"
+              icon={<Brain size={17} />}
+              label={t("settings.profile.memory")}
+              value={memoryOn ? t("settings.valueOn") : t("settings.valueOff")}
+            />
+            <MobileProfileLink
+              to="/settings"
+              icon={<Settings size={17} />}
+              label={t("settings.title")}
+            />
+          </ul>
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="tap-press mt-4 flex min-h-12 w-full items-center justify-center rounded-[0.875rem] bg-card text-[1.0625rem] font-medium text-destructive-strong shadow-[var(--as-elevation-1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {t("settings.account.signOut")}
+          </button>
         </DrawerContent>
       </Drawer>
     </div>
@@ -528,20 +569,34 @@ function MobileProfileLauncher({ user }: { user: MockUser }) {
 
 function MobileProfileLink({
   to,
+  icon,
   label,
+  value,
 }: {
   to: "/onboarding/birth" | "/settings" | "/settings/memory";
+  icon: ReactNode;
   label: string;
+  value?: string;
 }) {
   return (
-    <DrawerClose asChild>
-      <Link
-        to={to}
-        className="tap-press flex min-h-11 items-center rounded-xl bg-card/60 px-4 text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {label}
-      </Link>
-    </DrawerClose>
+    <li>
+      <DrawerClose asChild>
+        <Link
+          to={to}
+          className="tap-press flex min-h-12 items-center gap-3 px-4 text-left text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
+          <span
+            aria-hidden="true"
+            className="grid h-[1.875rem] w-[1.875rem] shrink-0 place-items-center rounded-lg bg-accent/15 text-accent"
+          >
+            {icon}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-base">{label}</span>
+          {value ? <span className="shrink-0 text-base text-muted-foreground">{value}</span> : null}
+          <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+        </Link>
+      </DrawerClose>
+    </li>
   );
 }
 

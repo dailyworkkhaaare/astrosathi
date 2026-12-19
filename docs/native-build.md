@@ -54,7 +54,27 @@ Push notifications can ask for permission, but delivering them needs a
 Firebase project (`google-services.json` for Android) and an Apple push key,
 which are not set up yet.
 
+## Sign-in inside the app
+
+Inside the app, sign-in emails, password resets and Google sign-in return to
+`astrosaathi://auth/callback` and `astrosaathi://reset-password` instead of
+the website. Google opens in the phone's browser, because Google blocks
+sign-in inside embedded web views. The web flow is unchanged.
+
+**One-time setup in Supabase:** under Authentication → URL Configuration →
+Redirect URLs, add:
+
+```
+astrosaathi://auth/callback
+astrosaathi://reset-password
+```
+
+Until both are added, sign-in inside the app cannot finish.
+
+A password-reset link works when it is requested and opened on the same
+phone, because the sign-in code is tied to the app that asked for it.
+
 ## Not set up yet
 
-Sign-in redirects back into the app, the app icon and splash screen, and the
-device checklist are the next Phase 5 steps.
+The app icon and splash screen, and the device checklist, are the last
+Phase 5 steps.

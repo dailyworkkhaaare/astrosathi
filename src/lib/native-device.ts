@@ -6,6 +6,7 @@ export const HAPTICS_STORAGE_KEY = "astrosaathi.haptics";
 type CapacitorListener = { remove: () => void | Promise<void> };
 type CapacitorPlugins = {
   App?: {
+    getLaunchUrl?: () => Promise<{ url?: string } | undefined>;
     addListener?: (
       eventName: string,
       callback: (event: { isActive?: boolean; url?: string; canGoBack?: boolean }) => void,
@@ -260,14 +261,26 @@ export function onAppResume(callback: () => void) {
   };
 }
 
+let launchUrlHandled = false;
+
 export function onNativeDeepLink(callback: (url: string) => void) {
   let disposed = false;
   let appListener: CapacitorListener | null = null;
-  const listener = nativeReady().then(() =>
-    plugins().App?.addListener?.("appUrlOpen", (event) => {
+  const listener = nativeReady().then(() => {
+    // A link that cold-starts the app arrives as its launch URL, not an event.
+    if (!launchUrlHandled) {
+      launchUrlHandled = true;
+      void plugins()
+        .App?.getLaunchUrl?.()
+        .then((launch) => {
+          if (!disposed && launch?.url) callback(launch.url);
+        })
+        .catch(() => {});
+    }
+    return plugins().App?.addListener?.("appUrlOpen", (event) => {
       if (!disposed && event.url) callback(event.url);
-    }),
-  );
+    });
+  });
   void Promise.resolve(listener).then((sub) => {
     if (!sub) return;
     if (disposed) void sub.remove();

@@ -6,6 +6,17 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.astrosaathi.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>astrosaathi</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDisplayName</key>
         <string>AstroSaathi</string>
 	<key>CFBundleExecutable</key>

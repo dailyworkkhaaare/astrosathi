@@ -74,7 +74,30 @@ Until both are added, sign-in inside the app cannot finish.
 A password-reset link works when it is requested and opened on the same
 phone, because the sign-in code is tied to the app that asked for it.
 
+## App icon and splash screen
+
+The icon and splash images in `android/` and `ios/` are generated from the
+source files in `assets/`:
+
+| File                  | What it is                                                     |
+| --------------------- | -------------------------------------------------------------- |
+| `icon-only.png`       | The full icon, 1024 px (same as `public/icon-source-1024.png`) |
+| `icon-foreground.png` | The gold mark alone, sized for Android's round icon masks      |
+| `icon-background.png` | The navy glow behind it                                        |
+| `splash.png`          | Launch screen, 2732 px (also used for `splash-dark.png`)       |
+
+To change them, replace those files and run:
+
+```sh
+npx @capacitor/assets@4.0.0 generate --ios --android \
+  --iconBackgroundColor '#151732' --iconBackgroundColorDark '#151732' \
+  --splashBackgroundColor '#151732' --splashBackgroundColorDark '#151732'
+```
+
+The tool also reformats `android/app/src/main/AndroidManifest.xml`; discard
+that change. On Android 12 and newer the system launch screen uses the brand
+navy from `res/values/ic_launcher_background.xml`.
+
 ## Not set up yet
 
-The app icon and splash screen, and the device checklist, are the last
-Phase 5 steps.
+The device checklist is the last Phase 5 step.

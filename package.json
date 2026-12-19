@@ -11,6 +11,7 @@
     "build": "vite build",
     "postbuild": "cp dist/sw.js dist/workbox-*.js .output/public/ 2>/dev/null || true",
     "build:dev": "vite build --mode development",
+    "build:native": "BUILD_TARGET=native vite build",
     "test:contracts": "node --experimental-strip-types --test tests/contracts/*.test.mjs",
     "test:e2e": "playwright test",
     "test:e2e:smoke": "playwright test tests/e2e/critical-journeys.spec.ts",
@@ -22,6 +23,9 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3",
     "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
@@ -84,6 +88,7 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.3",
     "@eslint/js": "^9.32.0",
     "@lovable.dev/vite-tanstack-config": "2.7.7",
     "@playwright/test": "^1.63.0",
